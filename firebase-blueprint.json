@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "Patient": {
+      "title": "Patient",
+      "description": "Data pasien dan tanda vital klinis untuk pemindaian 12 organ tubuh.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik akun Firebase Auth yang membuat data pasien."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Nama lengkap pasien (1-100 karakter)."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Usia pasien dalam tahun (1-130)."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Laki-laki", "Perempuan"],
+          "description": "Jenis kelamin pasien."
+        },
+        "bloodType": {
+          "type": "string",
+          "enum": ["A", "B", "AB", "O", "Tidak diketahui"],
+          "description": "Golongan darah pasien."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "Tinggi badan pasien dalam cm (50-260)."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Berat badan pasien dalam kg (10-350)."
+        },
+        "systolicBp": {
+          "type": "integer",
+          "description": "Tekanan darah sistolik dalam mmHg (60-260)."
+        },
+        "diastolicBp": {
+          "type": "integer",
+          "description": "Tekanan darah diastolik dalam mmHg (35-180)."
+        },
+        "heartRateBpm": {
+          "type": "integer",
+          "description": "Detak jantung istirahat dalam bpm (30-220)."
+        },
+        "bloodSugarMgDl": {
+          "type": "integer",
+          "description": "Gula darah sewaktu/puasa dalam mg/dL (40-600)."
+        },
+        "cholesterolMgDl": {
+          "type": "integer",
+          "description": "Kolesterol total dalam mg/dL (80-500)."
+        },
+        "spo2Percent": {
+          "type": "integer",
+          "description": "Saturasi oksigen darah SpO2 dalam persen (70-100)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Catatan keluhan atau riwayat medis singkat (opsional, maksimal 500 karakter)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan dokumen dari FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir dari FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "age",
+        "gender",
+        "bloodType",
+        "heightCm",
+        "weightKg",
+        "systolicBp",
+        "diastolicBp",
+        "heartRateBpm",
+        "bloodSugarMgDl",
+        "cholesterolMgDl",
+        "spo2Percent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScreeningRecord": {
+      "title": "ScreeningRecord",
+      "description": "Riwayat hasil pemindaian kesehatan 12 organ tubuh seorang pasien.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik akun Firebase Auth."
+        },
+        "patientId": {
+          "type": "string",
+          "description": "ID dokumen pasien terkait."
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Nama pasien saat pemindaian disimpan."
+        },
+        "overallScore": {
+          "type": "integer",
+          "description": "Nilai kesehatan keseluruhan 0-100."
+        },
+        "overallStatus": {
+          "type": "string",
+          "enum": ["OPTIMAL", "SEDANG", "PERHATIAN"],
+          "description": "Kategori kesehatan keseluruhan."
+        },
+        "optimalCount": {
+          "type": "integer",
+          "description": "Jumlah organ berstatus Optimal (0-12)."
+        },
+        "sedangCount": {
+          "type": "integer",
+          "description": "Jumlah organ berstatus Sedang (0-12)."
+        },
+        "perhatianCount": {
+          "type": "integer",
+          "description": "Jumlah organ berstatus Perhatian (0-12)."
+        },
+        "systolicBp": {
+          "type": "integer",
+          "description": "Tekanan darah sistolik saat pemindaian."
+        },
+        "diastolicBp": {
+          "type": "integer",
+          "description": "Tekanan darah diastolik saat pemindaian."
+        },
+        "heartRateBpm": {
+          "type": "integer",
+          "description": "Detak jantung saat pemindaian."
+        },
+        "bloodSugarMgDl": {
+          "type": "integer",
+          "description": "Gula darah saat pemindaian."
+        },
+        "cholesterolMgDl": {
+          "type": "integer",
+          "description": "Kolesterol saat pemindaian."
+        },
+        "spo2Percent": {
+          "type": "integer",
+          "description": "SpO2 saat pemindaian."
+        },
+        "bmi": {
+          "type": "number",
+          "description": "Indeks Massa Tubuh pasien saat pemindaian."
+        },
+        "organScores": {
+          "type": "object",
+          "description": "Peta 12 ID organ tubuh ke nilai skor kesehatan (0-100)."
+        },
+        "summaryNote": {
+          "type": "string",
+          "description": "Ringkasan hasil pemindaian (opsional, maksimal 400 karakter)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pemindaian disimpan dari FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "patientId",
+        "patientName",
+        "overallScore",
+        "overallStatus",
+        "optimalCount",
+        "sedangCount",
+        "perhatianCount",
+        "systolicBp",
+        "diastolicBp",
+        "heartRateBpm",
+        "bloodSugarMgDl",
+        "cholesterolMgDl",
+        "spo2Percent",
+        "bmi",
+        "organScores",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/Patient" },
+      "description": "Daftar profil pasien dan parameter vital milik pengguna terautentikasi."
+    },
+    "/users/{userId}/screenings/{screeningId}": {
+      "schema": { "$ref": "#/entities/ScreeningRecord" },
+      "description": "Riwayat hasil pemindaian kesehatan 12 organ milik pengguna terautentikasi."
+    }
+  }
+}

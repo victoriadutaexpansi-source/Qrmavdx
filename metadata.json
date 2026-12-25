@@ -1,0 +1,6 @@
+{
+  "name": "BioScan 3D",
+  "description": "Aplikasi pemindaian kesehatan tubuh 3D interaktif untuk 12 organ dengan 4 layer: data pasien, analisis real-time, hasil kesehatan, dan riwayat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

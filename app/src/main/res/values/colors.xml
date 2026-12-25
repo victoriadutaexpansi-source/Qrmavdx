@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bioscan_bg">#FF06131D</color>
+    <color name="bioscan_surface">#FF0C1E2C</color>
+    <color name="bioscan_cyan">#FF00E5FF</color>
+</resources>

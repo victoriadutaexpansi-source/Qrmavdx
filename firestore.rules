@@ -1,0 +1,172 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBloodType(bt) {
+      return bt in ['A', 'B', 'AB', 'O', 'Tidak diketahui'];
+    }
+
+    function isValidGender(g) {
+      return g in ['Laki-laki', 'Perempuan'];
+    }
+
+    function isValidHealthStatus(s) {
+      return s in ['OPTIMAL', 'SEDANG', 'PERHATIAN'];
+    }
+
+    function isValidPatient(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.age is int && data.age >= 1 && data.age <= 130 &&
+             data.gender is string && isValidGender(data.gender) &&
+             data.bloodType is string && isValidBloodType(data.bloodType) &&
+             (data.heightCm is int || data.heightCm is float) && data.heightCm >= 50 && data.heightCm <= 260 &&
+             (data.weightKg is int || data.weightKg is float) && data.weightKg >= 10 && data.weightKg <= 350 &&
+             data.systolicBp is int && data.systolicBp >= 60 && data.systolicBp <= 260 &&
+             data.diastolicBp is int && data.diastolicBp >= 35 && data.diastolicBp <= 180 &&
+             data.heartRateBpm is int && data.heartRateBpm >= 30 && data.heartRateBpm <= 220 &&
+             data.bloodSugarMgDl is int && data.bloodSugarMgDl >= 40 && data.bloodSugarMgDl <= 600 &&
+             data.cholesterolMgDl is int && data.cholesterolMgDl >= 80 && data.cholesterolMgDl <= 500 &&
+             data.spo2Percent is int && data.spo2Percent >= 70 && data.spo2Percent <= 100 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrganScoreMap(scores) {
+      return scores is map &&
+             scores.size() == 12 &&
+             scores.keys().hasAll([
+               'brain', 'heart', 'lungs', 'liver', 'kidneys', 'stomach',
+               'intestines', 'pancreas', 'thyroid', 'spleen', 'bladder', 'blood_vessels'
+             ]) &&
+             scores.keys().hasOnly([
+               'brain', 'heart', 'lungs', 'liver', 'kidneys', 'stomach',
+               'intestines', 'pancreas', 'thyroid', 'spleen', 'bladder', 'blood_vessels'
+             ]) &&
+             scores.brain is int && scores.brain >= 0 && scores.brain <= 100 &&
+             scores.heart is int && scores.heart >= 0 && scores.heart <= 100 &&
+             scores.lungs is int && scores.lungs >= 0 && scores.lungs <= 100 &&
+             scores.liver is int && scores.liver >= 0 && scores.liver <= 100 &&
+             scores.kidneys is int && scores.kidneys >= 0 && scores.kidneys <= 100 &&
+             scores.stomach is int && scores.stomach >= 0 && scores.stomach <= 100 &&
+             scores.intestines is int && scores.intestines >= 0 && scores.intestines <= 100 &&
+             scores.pancreas is int && scores.pancreas >= 0 && scores.pancreas <= 100 &&
+             scores.thyroid is int && scores.thyroid >= 0 && scores.thyroid <= 100 &&
+             scores.spleen is int && scores.spleen >= 0 && scores.spleen <= 100 &&
+             scores.bladder is int && scores.bladder >= 0 && scores.bladder <= 100 &&
+             scores.blood_vessels is int && scores.blood_vessels >= 0 && scores.blood_vessels <= 100;
+    }
+
+    function isValidScreening(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.patientId is string && isValidId(data.patientId) &&
+             data.patientName is string && data.patientName.size() >= 1 && data.patientName.size() <= 100 &&
+             data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100 &&
+             data.overallStatus is string && isValidHealthStatus(data.overallStatus) &&
+             data.optimalCount is int && data.optimalCount >= 0 && data.optimalCount <= 12 &&
+             data.sedangCount is int && data.sedangCount >= 0 && data.sedangCount <= 12 &&
+             data.perhatianCount is int && data.perhatianCount >= 0 && data.perhatianCount <= 12 &&
+             (data.optimalCount + data.sedangCount + data.perhatianCount) == 12 &&
+             data.systolicBp is int && data.systolicBp >= 60 && data.systolicBp <= 260 &&
+             data.diastolicBp is int && data.diastolicBp >= 35 && data.diastolicBp <= 180 &&
+             data.heartRateBpm is int && data.heartRateBpm >= 30 && data.heartRateBpm <= 220 &&
+             data.bloodSugarMgDl is int && data.bloodSugarMgDl >= 40 && data.bloodSugarMgDl <= 600 &&
+             data.cholesterolMgDl is int && data.cholesterolMgDl >= 80 && data.cholesterolMgDl <= 500 &&
+             data.spo2Percent is int && data.spo2Percent >= 70 && data.spo2Percent <= 100 &&
+             (data.bmi is int || data.bmi is float) && data.bmi >= 5 && data.bmi <= 90 &&
+             isValidOrganScoreMap(data.organScores) &&
+             (!('summaryNote' in data) || (data.summaryNote is string && data.summaryNote.size() <= 400)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/patients/{patientId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(patientId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(patientId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'fullName', 'age', 'gender', 'bloodType',
+                         'heightCm', 'weightKg', 'systolicBp', 'diastolicBp',
+                         'heartRateBpm', 'bloodSugarMgDl', 'cholesterolMgDl',
+                         'spo2Percent', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'age', 'gender', 'bloodType',
+                         'heightCm', 'weightKg', 'systolicBp', 'diastolicBp',
+                         'heartRateBpm', 'bloodSugarMgDl', 'cholesterolMgDl',
+                         'spo2Percent', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPatient(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(patientId) &&
+                       isValidPatient(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'fullName', 'age', 'gender', 'bloodType',
+                         'heightCm', 'weightKg', 'systolicBp', 'diastolicBp',
+                         'heartRateBpm', 'bloodSugarMgDl', 'cholesterolMgDl',
+                         'spo2Percent', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(patientId);
+    }
+
+    match /users/{userId}/screenings/{screeningId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(screeningId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(screeningId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'patientId', 'patientName', 'overallScore',
+                         'overallStatus', 'optimalCount', 'sedangCount', 'perhatianCount',
+                         'systolicBp', 'diastolicBp', 'heartRateBpm', 'bloodSugarMgDl',
+                         'cholesterolMgDl', 'spo2Percent', 'bmi', 'organScores', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'patientId', 'patientName', 'overallScore',
+                         'overallStatus', 'optimalCount', 'sedangCount', 'perhatianCount',
+                         'systolicBp', 'diastolicBp', 'heartRateBpm', 'bloodSugarMgDl',
+                         'cholesterolMgDl', 'spo2Percent', 'bmi', 'organScores',
+                         'summaryNote', 'createdAt'
+                       ]) &&
+                       isValidScreening(incoming(), userId);
+
+      // Screening records are immutable snapshots; users can delete or create new ones.
+      allow update: if false;
+
+      allow delete: if isOwner(userId) && isValidId(screeningId);
+    }
+  }
+}

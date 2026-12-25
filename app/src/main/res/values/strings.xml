@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">BioScan 3D</string>
+    <string name="app_tagline">Pemindaian Kesehatan 12 Organ Interaktif</string>
+    <string name="badge_local_mode">OFFLINE • LOKAL</string>
+
+    <string name="nav_patient">Pasien</string>
+    <string name="nav_analysis">Analisis</string>
+    <string name="nav_results">Hasil</string>
+    <string name="nav_history">Riwayat</string>
+
+    <string name="status_optimal">Optimal</string>
+    <string name="status_moderate">Sedang</string>
+    <string name="status_attention">Perhatian</string>
+
+    <string name="disclaimer_banner">Hasil pemindaian merupakan estimasi edukasi berbasis parameter vital input pasien, bukan diagnosis medis resmi. Konsultasikan keluhan ke tenaga kesehatan.</string>
+    <string name="action_save_and_scan">Simpan &amp; Lanjut Analisis</string>
+    <string name="action_start_scan">Mulai Pemindaian 3D</string>
+    <string name="action_rescan">Pindai Ulang</string>
+    <string name="action_view_results">Lihat Hasil Lengkap</string>
+    <string name="action_save_history">Simpan ke Riwayat</string>
+    <string name="action_share">Bagikan</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_cancel">Batal</string>
+</resources>
